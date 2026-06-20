@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="never">
+    <title>解析工具</title>
+    <link rel="icon" href="favicon.ico">
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 替换原有的JS引用 -->
+    <script src="main.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <!-- 新增Swiper依赖 -->
+    <link rel="stylesheet" href="https://unpkg.com/swiper@8/swiper-bundle.min.css">
+    <link href="https://api.bugpk.com/assets/css/weather.css" rel="stylesheet">
+    <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#EC4899',
+                        dark: '#1F2937',
+                        light: '#F9FAFB'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+            .bg-gradient-random {
+                background-size: 200% 200%;
+                animation: gradientShift 15s ease infinite;
+            }
+
+            .card-neomorphism {
+                border-radius: 20px;
+                background: linear-gradient(145deg, #f0f0f0, #ffffff);
+                box-shadow: 20px 20px 60px #d9d9d9,
+                -20px -20px 60px #ffffff;
+                transition: all 0.3s ease;
+            }
+
+            .card-neomorphism:hover {
+                transform: translateY(-5px);
+                box-shadow: 25px 25px 60px #d9d9d9,
+                -25px -25px 60px #ffffff;
+            }
+
+            .input-neomorphism {
+                border-radius: 10px;
+                background: #ffffff;
+                box-shadow: inset 5px 5px 10px #d9d9d9,
+                inset -5px -5px 10px #ffffff;
+                border: none;
+                outline: none;
+            }
+
+            .button-neomorphism {
+                border-radius: 10px;
+                background: linear-gradient(145deg, #4F46E5, #4338CA);
+                box-shadow: 5px 5px 10px #3a31a8,
+                -5px -5px 10px #645bff;
+                transition: all 0.3s ease;
+            }
+
+            .button-neomorphism:hover {
+                transform: translateY(-2px);
+                box-shadow: 7px 7px 14px #3a31a8,
+                -7px -7px 14px #645bff;
+            }
+
+            .button-neomorphism:active {
+                transform: translateY(1px);
+                box-shadow: 3px 3px 6px #3a31a8,
+                -3px -3px 6px #645bff;
+            }
+
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+
+            .animate-pulse-slow {
+                animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .rotate-180 {
+            transform: rotate(180deg);
+            transition: transform 0.3s ease;
+        }
+
+        /* 新增移动菜单动画 */
+        #mobile-menu {
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        #mobile-menu:not(.hidden) {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 图片画廊导航按钮样式 */
+        .gallery-nav-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 分页器样式调整 */
+        .gallery-pagination {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* 调整分页器小点样式 */
+        .gallery-pagination .swiper-pagination-bullet {
+            margin: 0 4px;
+            background: rgba(255, 255, 255, 0.7);
+            width: 8px;
+            height: 8px;
+        }
+
+        .gallery-pagination .swiper-pagination-bullet-active {
+            background: #ffffff;
+            transform: scale(1.2);
+        }
+
+        /* 调整下载按钮z-index确保在导航按钮之上 */
+        .swiper-slide .button-neomorphism {
+            z-index: 20;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-random font-inter text-dark overflow-x-hidden">
+<!-- 背景装饰元素 -->
+<div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-20 left-20 w-64 h-64 rounded-full bg-primary/20 blur-3xl animate-pulse-slow"></div>
+    <div class="absolute bottom-20 right-20 w-80 h-80 rounded-full bg-accent/20 blur-3xl animate-pulse-slow"
+         style="animation-delay: 2s;"></div>
+    <div class="absolute top-1/2 left-1/4 w-72 h-72 rounded-full bg-secondary/20 blur-3xl animate-pulse-slow"
+         style="animation-delay: 4s;"></div>
+</div>
+    <!-- 英雄区域 -->
+    <section class="mb-20 text-center">
+        <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-gradient bg-gradient-to-r from-primary via-secondary to-accent">
+            <span class="text-shadow">一键解析</span>
+        </h2>
+    </section>
+
+    <!-- 解析卡片 -->
+    <section class="max-w-3xl mx-auto mb-20">
+        <div class="card-neomorphism p-8 relative overflow-hidden">
+            <!-- 渐变装饰条 -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent"></div>
+            <!-- 输入区域 -->
+            <div class="relative mb-6">
+                <input type="text" id="video-url"
+                       class="input-neomorphism w-full py-4 px-5 pr-12 text-lg placeholder-gray-400"
+                       placeholder="请粘贴视频链接...">
+                <button id="clear-btn"
+                        class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fa fa-times-circle"></i>
+                </button>
+            </div>
+
+            <!-- 解析按钮 -->
+            <button id="parse-btn"
+                    class="button-neomorphism w-full py-4 text-white font-bold text-lg flex items-center justify-center">
+                <i class="fa fa-magic mr-2"></i>
+                <span>开始解析</span>
+                <div id="parse-loader" class="hidden ml-2">
+                    <i class="fa fa-spinner fa-spin"></i>
+                </div>
+            </button>
+
+            <!-- 结果容器（仅保留空壳，内容由JS动态生成） -->
+            <div id="result-container" class="mt-8 hidden">
+                <div class="border-t border-gray-100 pt-6">
+                    <h3 class="text-lg font-semibold mb-4">解析结果</h3>
+                    <!-- 视频预览容器（保留必要占位元素） -->
+                    <div class="rounded-xl overflow-hidden mb-6 shadow-lg">
+                        <div id="video-placeholder" class="w-full h-64 bg-gray-100 flex items-center justify-center">
+                            <i class="fa fa-film text-5xl text-gray-300"></i>
+                        </div>
+                        <video id="preview-video" class="w-full hidden" controls></video>
+                        <img id="video-cover" class="w-full hidden" alt="视频封面">
+                    </div>
+                </div>
+            </div>
+            <!-- 加载状态 -->
+            <div id="loading-container" class="mt-8 hidden">
+                <div class="border-t border-gray-100 pt-6 flex flex-col items-center">
+                    <div class="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin mb-4"></div>
+                    <p class="text-lg font-medium">正在解析视频...</p>
+                    <p class="text-sm text-gray-500 mt-2">请稍候，这可能需要几秒钟时间</p>
+                </div>
+            </div>
+
+            <!-- 错误提示 -->
+            <div id="error-container" class="mt-8 hidden">
+                <div class="border-t border-gray-100 pt-6">
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start cursor-pointer"
+                         onclick="this.classList.add('hidden')">
+                        <i class="fa fa-exclamation-triangle text-red-500 mt-1 mr-3 text-xl"></i>
+                        <div>
+                            <h4 class="font-medium text-red-800 mb-1">解析失败</h4>
+                            <p id="error-message" class="text-sm text-red-600"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </div>
+</footer>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "s4r046zw3x");
+</script>
+<script src="https://api.bugpk.com/assets/js/weather.js"></script>
+<script defer src="https://tj.jiuhunwl.cn/random-string.js" data-website-id="77c44942-812c-4fa2-a64b-66dd50304f24"></script>
+<script>
+    // 添加移动菜单切换功能
+    document.addEventListener('DOMContentLoaded', function () {
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuToggle.addEventListener('click', function () {
+            // 切换菜单显示状态
+            mobileMenu.classList.toggle('hidden');
+            // 添加动画效果
+            mobileMenu.classList.toggle('opacity-0');
+            mobileMenu.classList.toggle('translate-y-2');
+        });
+    });
+</script>
+</body>
+</html>
